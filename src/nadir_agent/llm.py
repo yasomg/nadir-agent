@@ -1,0 +1,47 @@
+# Conexión de Nadir con LM Studio:
+
+# --- Importaciones ---
+from openai import OpenAI, NotFoundError, APIStatusError, APIConnectionError
+from nadir_agent.config import LLM_SERVER_URL, LLM_API_KEY, LLM_MODEL
+
+
+# Función que crea y devuelve el cliente que se conecta a LM Studio.
+def create_client():
+    client = OpenAI(base_url=LLM_SERVER_URL, api_key=LLM_API_KEY)
+    return client
+
+
+# Función que recibe la lista completa de mensajes (system + user) y devuelve el texto de la respuesta.
+# Recibe la lista entera, y no solo una pregunta, para que cada herramienta pueda montar sus propios 
+# mensajes (traducir, resolver el PNG...).
+def ask(messages):
+    try:
+        client = create_client()
+        response = client.chat.completions.create(
+            model=LLM_MODEL,
+            messages=messages
+        )
+
+        # LM Studio, con un solo modelo cargado, ignora el nombre pedido y responde con el que tenga cargado.
+        # response.model indica qué modelo ha contestado de verdad.
+        if response.model != LLM_MODEL:
+            print(f"Aviso: has pedido el modelo {LLM_MODEL}, pero ha respondido {response.model}.")
+            print("Revisa LLM_MODEL en config.py ('API Model Identifier' en LM Studio).")
+
+        return response.choices[0].message.content    
+
+    except NotFoundError:
+        print(f"No se encontró el modelo {LLM_MODEL}")
+        print("Comprueba que el nombre del modelo ('API Model Identifier' en LM Studio)")
+        return None
+
+    except APIStatusError as error:
+        print(f"El servidor rechazó la petición (código {error.status_code})")
+        return None
+    
+    except APIConnectionError:
+        print("No se pudo conectar con el servidor de LM Studio.")
+        print("Comprueba que el servidor está encendido (Status: Running)")
+        print(f"y que la dirección es correcta: {LLM_SERVER_URL}")
+        return None
+    
