@@ -17,3 +17,11 @@ ASR_MODEL = "nemo-parakeet-tdt-0.6b-v3"
 ASR_QUANTIZATION = "int8"
 
 ASR_SAMPLE_RATE = 16000
+
+
+
+# Descarga de imágenes:
+DOWNLOADS_DIR = "downloads"
+DOWNLOAD_TIMEOUT = 20
+# Identifica a Nadir ante las webs (nombre/versión, contacto y librería).
+USER_AGENT = "nadir-agent/0.1 (https://github.com/yasomg/nadir-agent) httpx/0.29.0"

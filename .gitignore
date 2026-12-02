@@ -11,3 +11,6 @@ wheels/
 
 # Pruebas locales (no se suben)
 pruebas/
+
+# Imágenes descargadas por Nadir (no se suben)
+downloads/
