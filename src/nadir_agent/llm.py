@@ -1,13 +1,13 @@
 # Conexión de Nadir con LM Studio:
 
 # --- Importaciones ---
-from openai import OpenAI, NotFoundError, APIStatusError, APIConnectionError
-from nadir_agent.config import LLM_SERVER_URL, LLM_API_KEY, LLM_MODEL
+from openai import OpenAI, NotFoundError, APIStatusError, APIConnectionError, APITimeoutError
+from nadir_agent.config import LLM_SERVER_URL, LLM_API_KEY, LLM_MODEL, LLM_TIMEOUT
 
 
 # Función que crea y devuelve el cliente que se conecta a LM Studio.
 def create_client():
-    client = OpenAI(base_url=LLM_SERVER_URL, api_key=LLM_API_KEY)
+    client = OpenAI(base_url=LLM_SERVER_URL, api_key=LLM_API_KEY, timeout=LLM_TIMEOUT, max_retries=0)
     return client
 
 
@@ -38,10 +38,16 @@ def ask(messages):
     except APIStatusError as error:
         print(f"El servidor rechazó la petición (código {error.status_code})")
         return None
+
+    except APITimeoutError:
+            print("El modelo ha tardado demasiado en responder...")
+            return None
     
     except APIConnectionError:
         print("No se pudo conectar con el servidor de LM Studio.")
         print("Comprueba que el servidor está encendido (Status: Running)")
         print(f"y que la dirección es correcta: {LLM_SERVER_URL}")
         return None
+
+    
     

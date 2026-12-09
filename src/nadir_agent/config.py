@@ -9,6 +9,8 @@ LLM_API_KEY = "lm-studio"   # El servidor local no necesita una clave real, pero
 
 LLM_MODEL = "google/gemma-4-e4b"
 
+LLM_TIMEOUT = 300   # Segúndos máximos de espera a que el modelo responda. 5 min.
+
 
 
 # Transcripción (onnx-asr):
