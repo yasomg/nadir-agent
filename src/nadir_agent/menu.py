@@ -5,6 +5,7 @@ from nadir_agent.tools.translate import translate_file
 from nadir_agent.tools.download_image import download_image
 from nadir_agent.tools.solve_image import solve_problem
 from nadir_agent.tools.transcribe import transcribe
+from nadir_agent.agent import new_conversation, chat
 
 
 # Función que pide un dato con input() y lo devuelve limpio.
@@ -21,6 +22,7 @@ def show_menu():
     print("3. Resolver un problema a partir de una imagen")
     print("4. Transcribir un archivo de audio")
     print("5. Resolver un problema desde una URL")
+    print("6. Hablar con Nadir")
     print("0. Salir\n")
 
 
@@ -76,8 +78,23 @@ def handle_solve_url():
         return
     answer = solve_problem(image_path)
     if answer is not None:
-        print("\nRespuesta:")
+        print("\nRespuesta de Nadir:")
         print(answer)
+
+# Conversación libre con Nadir. Se sale escribiendo "salir".
+def handle_chat():
+    messages = new_conversation()   # Una conversación nueva cada vez que se entra.
+    print("Habla con Nadir. Escribe 'salir' para volver al menú.")
+
+    while True:
+        text = clean_input("Tú: ")
+        if not text:
+            continue    # Vuelve a pedir, sin llamar al modelo.
+        elif text.lower() == "salir":
+            break
+
+        reply = chat(messages, text)
+        print(f"\nNadir: {reply}\n")
 
 
 # Función con el bucle principal.
@@ -95,11 +112,13 @@ def run_menu():
             handle_transcribe()
         elif option == "5":
             handle_solve_url()
+        elif option == "6":
+            handle_chat()    
         elif option == "0":
             print("\n¡Hasta pronto!")
             break
         else:
-            print("\nOpción no válida. Elige un número del 0 al 5.\n")
+            print("\nOpción no válida. Elige un número del 0 al 6.\n")
 
         
 
